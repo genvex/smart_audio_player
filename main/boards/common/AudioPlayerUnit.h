@@ -78,6 +78,7 @@ public:
     PlayStatus playAudio();
     PlayStatus pauseAudio();
     PlayStatus stopAudio();
+    PlayStatus currentStatus ;
 
     uint16_t nextAudio();
     uint16_t previousAudio();

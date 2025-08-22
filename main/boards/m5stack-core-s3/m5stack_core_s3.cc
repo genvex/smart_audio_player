@@ -50,45 +50,75 @@ static void play_btn_event_cb(lv_event_t *e)
     if (code == LV_EVENT_CLICKED)
     {
         static bool is_playing = false;
+
+        ESP_LOGI(TAG, "play_btn was clicked");   
         auto &board = Board::GetInstance();
-        auto *player = board.GetAudioPlayer(); // 假设有一个获取音频播放器的方法
+        auto *player = board.GetAudioPlayer();
+
         if (is_playing)
         {
             lv_label_set_text(label, LV_SYMBOL_PLAY);
-            // Add pause logic here
-             player->pauseAudio(); // 暂停播放
+            player->pauseAudio();
+            // 按钮释放后恢复蓝色
+            lv_obj_set_style_bg_color(btn, lv_color_hex(0x2195f6), 0);
         }
         else
         {
             lv_label_set_text(label, LV_SYMBOL_PAUSE);
-            // Add play logic here
-            player->playAudio(); // 恢复播放
+            player->playAudio();
+            // 按钮释放后恢复蓝色
+            lv_obj_set_style_bg_color(btn, lv_color_hex(0x2195f6), 0);
         }
         is_playing = !is_playing;
     }
-}
-
-static void prev_btn_event_cb(lv_event_t *e)
-{
-    if (lv_event_get_code(e) == LV_EVENT_CLICKED)
+    else if (code == LV_EVENT_PRESSED)
     {
-        // Add previous song logic here
-        auto &board = Board::GetInstance();
-        auto *player = board.GetAudioPlayer(); // 假设有一个获取音频播放器的方法
-        player->previousAudio(); // 上一首
-
+        // 按钮按下时变为粉色
+        lv_obj_set_style_bg_color(btn, lv_color_hex(0xFFC0CB), 0);
     }
 }
 
+
+static void prev_btn_event_cb(lv_event_t *e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    lv_obj_t *btn = (lv_obj_t *)lv_event_get_target(e);
+
+    if (code == LV_EVENT_CLICKED)
+    {
+        ESP_LOGI(TAG, "prev_btn was clicked");   
+        auto &board = Board::GetInstance();
+        auto *player = board.GetAudioPlayer();
+        player->previousAudio();
+        // 按钮释放后恢复蓝色
+        lv_obj_set_style_bg_color(btn, lv_color_hex(0x2195f6), 0);
+    }
+    else if (code == LV_EVENT_PRESSED)
+    {
+        // 按钮按下时变为粉色
+        lv_obj_set_style_bg_color(btn, lv_color_hex(0xFFC0CB), 0);
+    }
+}
+
+
 static void next_btn_event_cb(lv_event_t *e)
 {
-    if (lv_event_get_code(e) == LV_EVENT_CLICKED)
+    lv_event_code_t code = lv_event_get_code(e);
+    lv_obj_t *btn = (lv_obj_t *)lv_event_get_target(e);
+
+    if (code == LV_EVENT_CLICKED)
     {
-        // Add next song logic here
-                // Add previous song logic here
+        ESP_LOGI(TAG, "next_btn was clicked");      
         auto &board = Board::GetInstance();
-        auto *player = board.GetAudioPlayer(); // 假设有一个获取音频播放器的方法
-        player->nextAudio(); // 上一首
+        auto *player = board.GetAudioPlayer();
+        player->nextAudio();
+        // 按钮释放后恢复蓝色
+        lv_obj_set_style_bg_color(btn, lv_color_hex(0x2195f6), 0);
+    }
+    else if (code == LV_EVENT_PRESSED)
+    {
+        // 按钮按下时变为粉色
+        lv_obj_set_style_bg_color(btn, lv_color_hex(0xFFC0CB), 0);
     }
 }
 
@@ -136,9 +166,7 @@ public:
                             .emoji_font = font_emoji_32_init(),
                         })
     {
-        // DisplayLockGuard lock(this);
-        // lv_obj_set_style_pad_left(status_bar_, LV_HOR_RES * 0.1, 0);
-        // lv_obj_set_style_pad_right(status_bar_, LV_HOR_RES * 0.1, 0);
+    
         SetupUI();
     }
     static void set_width(void *var, int32_t v)
@@ -224,11 +252,7 @@ public:
         lv_label_set_text(mute_label_, "");
         lv_obj_set_style_text_font(mute_label_, &font_awesome_16_4, 0);
 
-        // battery_label_ = lv_label_create(status_bar_);
-        // lv_label_set_text(battery_label_, "");
-        // lv_obj_set_style_text_font(battery_label_, &font_awesome_16_4, 0);
-        // lv_obj_align_to(battery_label_, status_bar_, LV_ALIGN_RIGHT_MID, -40, 0);
-
+  
         // 初始化聊天框的风格
         lv_style_init(&style_user);
         lv_style_set_radius(&style_user, 5);
@@ -247,15 +271,14 @@ public:
         lv_style_set_border_color(&style_assistant, lv_color_hex(0));
         lv_style_set_pad_all(&style_assistant, 10);
 
-        lv_style_set_text_color(&style_assistant, lv_color_hex(0));
-        // lv_style_set_bg_color(&style_assistant, lv_color_hex(0xE0E0E0));
+        lv_style_set_text_color(&style_assistant, lv_color_hex(0));   
         // lv_style_set_bg_color(&style_assistant, lv_color_hex(0xE0E0E0));
         lv_style_set_bg_color(&style_assistant, lv_color_hex(0xFFD1DC));
         //----------------------------------------------------------------------------
         /* Control buttons container */
-        /* Control buttons container */
+       
         lv_obj_t *button_container = lv_obj_create(container_);
-        lv_obj_set_size(button_container, LV_HOR_RES, 50);
+        lv_obj_set_size(button_container, LV_HOR_RES, 60);
         lv_obj_set_style_pad_all(button_container, 0, 0);
         lv_obj_set_style_border_width(button_container, 0, 0);
         lv_obj_set_style_bg_color(button_container, lv_color_white(), 0);
@@ -263,7 +286,7 @@ public:
 
         /* Previous button */
         lv_obj_t *prev_btn = lv_btn_create(button_container);
-        lv_obj_set_size(prev_btn, 80, 40);
+        lv_obj_set_size(prev_btn, 80, 50);
         lv_obj_align(prev_btn, LV_ALIGN_LEFT_MID, 10, 0);
         lv_obj_set_style_bg_color(prev_btn, lv_color_hex(0x2195f6), 0);
         lv_obj_t *prev_label = lv_label_create(prev_btn);
@@ -273,7 +296,7 @@ public:
 
         /* Play/Pause button */
         lv_obj_t *play_btn = lv_btn_create(button_container);
-        lv_obj_set_size(play_btn, 80, 40);
+        lv_obj_set_size(play_btn, 80, 50);
         lv_obj_align(play_btn, LV_ALIGN_CENTER, 0, 0);
         lv_obj_set_style_bg_color(play_btn, lv_color_hex(0x2195f6), 0);
         lv_obj_t *play_label = lv_label_create(play_btn);
@@ -284,7 +307,7 @@ public:
 
         /* Next button */
         lv_obj_t *next_btn = lv_btn_create(button_container);
-        lv_obj_set_size(next_btn, 80, 40);
+        lv_obj_set_size(next_btn, 80, 50);
         lv_obj_align(next_btn, LV_ALIGN_RIGHT_MID, -10, 0);
         lv_obj_set_style_bg_color(next_btn, lv_color_hex(0x2195f6), 0);
         lv_obj_t *next_label = lv_label_create(next_btn);
@@ -308,10 +331,7 @@ public:
         std::stringstream ss;
         ss << "role: " << role << ", content: " << content << std::endl;
         std::string logMessage = ss.str();
-
-        // auto& board = static_cast<waveshare_amoled_1_8&>(Board::GetInstance());
-        // auto sdcard = board.GetSdcard();
-        // sdcard->Write("/sdcard/log.txt", logMessage.c_str());
+   
 
         DisplayLockGuard lock(this);
 
